@@ -1,0 +1,10 @@
+/vendor/
+/node_modules/
+/public/storage
+/storage/*.key
+/storage/logs/*
+/bootstrap/cache/*
+.env
+.env.*
+.DS_Store
+Thumbs.db
