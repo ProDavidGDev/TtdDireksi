@@ -11,6 +11,13 @@ class DocumentUpdateRequest extends FormRequest
         return $this->user() !== null; // semua user login boleh, kontrol role ada di controller/middleware
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'doc_category' => $this->doc_category ? strtoupper($this->doc_category) : null,
+        ]);
+    }
+
     public function rules(): array
     {
         return [
@@ -20,9 +27,11 @@ class DocumentUpdateRequest extends FormRequest
 
             'submitted_at'   => 'nullable|date',
             'sk_protap_date' => 'nullable|date',
+            'needed_at'      => 'required|date',
 
             // dropdown INTERNAL / EKSTERNAL
             'doc_type'       => 'required|in:INTERNAL,EKSTERNAL',
+            'doc_category'   => 'required|in:SPO,MEMO',
 
             'doc_pages'      => 'required|integer|min:1|max:500',
             'purpose'        => 'required|string|max:150',
@@ -40,6 +49,7 @@ class DocumentUpdateRequest extends FormRequest
     {
         return [
             'doc_type.in'      => 'Jenis dokumen harus INTERNAL atau EKSTERNAL.',
+            'doc_category.in'  => 'Kategori dokumen harus SPO atau MEMO.',
             'file_upload.mimes' => 'File harus PDF, DOC, DOCX, JPG, JPEG, atau PNG.',
         ];
     }

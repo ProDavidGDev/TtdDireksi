@@ -10,6 +10,9 @@
 <th>Nama Lengkap</th>
 <th>Unit</th>
 <th>Jenis Dokumen</th>
+<th>Kategori</th>
+<th>Dibutuhkan</th>
+<th>CITO</th>
 <th>Status</th>
 <th>Lampiran Hasil TTD</th>
 <th>Aksi</th>
@@ -23,6 +26,15 @@
 <td>{{ $d->employee_name }}</td>
 <td>{{ $d->unit_name }}</td>
 <td>{{ $d->doc_type }}</td>
+<td>{{ $d->doc_category }}</td>
+<td>{{ $d->needed_at ? $d->needed_at->format('Y-m-d') : '-' }}</td>
+<td>
+  @if($d->is_cito)
+    <span class="badge badge-danger">CITO</span>
+  @else
+    <span class="badge badge-secondary">Reguler</span>
+  @endif
+</td>
 <td><span class="badge {{ $d->status_badge_class }}">{{ $d->status }}</span></td>
 <td>
 @if($d->attachment_signed_url)
