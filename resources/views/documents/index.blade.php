@@ -14,6 +14,9 @@
         <th>Nama</th>
         <th>Unit</th>
         <th>Jenis</th>
+        <th>Kategori</th>
+        <th>Dibutuhkan</th>
+        <th>CITO</th>
         <th>Lembar</th>
         <th>Status</th>
         <th>Status Sekretaris</th>
@@ -29,6 +32,15 @@
           <td>{{ $d->employee_name }}</td>
           <td>{{ $d->unit_name }}</td>
           <td>{{ $d->doc_type }}</td>
+          <td>{{ $d->doc_category }}</td>
+          <td>{{ $d->needed_at ? $d->needed_at->format('Y-m-d') : '-' }}</td>
+          <td>
+            @if($d->is_cito)
+              <span class="badge badge-danger">CITO</span>
+            @else
+              <span class="badge badge-secondary">Reguler</span>
+            @endif
+          </td>
           <td>{{ $d->doc_pages }}</td>
           <td><span class="badge {{ $d->status_badge_class }}">{{ $d->status }}</span></td>
           <td>
@@ -60,7 +72,7 @@
 </td>
         </tr>
       @empty
-        <tr><td colspan="10" class="text-center text-muted">Belum ada data.</td></tr>
+        <tr><td colspan="13" class="text-center text-muted">Belum ada data.</td></tr>
       @endforelse
     </tbody>
   </table>
