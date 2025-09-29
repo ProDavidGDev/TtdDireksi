@@ -1,0 +1,50 @@
+@extends('layouts.app')
+@section('content')
+@include('partials.alerts')
+
+<h4>Ajukan Dokumen</h4>
+<form method="post" action="{{ route('unit.documents.store') }}" enctype="multipart/form-data"> @csrf
+  @include('documents._form') {{-- field umum: NIK, Nama, dst. --}}
+
+  <hr>
+  <h5 class="mb-2">Sumber Dokumen</h5>
+
+  <div class="form-group">
+    <div class="custom-control custom-radio custom-control-inline">
+      <input class="custom-control-input" type="radio" name="source_mode" id="src_upload" value="upload" checked>
+      <label class="custom-control-label" for="src_upload">Upload dari perangkat</label>
+    </div>
+    <div class="custom-control custom-radio custom-control-inline">
+      <input class="custom-control-input" type="radio" name="source_mode" id="src_link" value="link">
+      <label class="custom-control-label" for="src_link">Pakai tautan (Google Drive, dsb.)</label>
+    </div>
+  </div>
+
+  <div id="box_upload">
+    <div class="form-group">
+      <label>File Dokumen</label>
+      <input type="file" name="file_upload" class="form-control-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+      <small class="form-text text-muted">Maks 10MB. Format: PDF/DOC/DOCX/JPG/PNG.</small>
+    </div>
+  </div>
+
+  <div id="box_link" style="display:none">
+    <div class="form-group">
+      <label>Tautan Dokumen</label>
+      <input type="url" name="file_url" class="form-control" placeholder="https://drive.google.com/....">
+    </div>
+  </div>
+
+  <button class="btn btn-primary">Kirim Pengajuan</button>
+</form>
+
+<script>
+  function toggleSource() {
+    var mode = document.querySelector('input[name="source_mode"]:checked').value;
+    document.getElementById('box_upload').style.display = (mode==='upload') ? '' : 'none';
+    document.getElementById('box_link').style.display   = (mode==='link')   ? '' : 'none';
+  }
+  document.getElementById('src_upload').onchange = toggleSource;
+  document.getElementById('src_link').onchange   = toggleSource;
+</script>
+@endsection
