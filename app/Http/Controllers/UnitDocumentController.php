@@ -26,22 +26,25 @@ class UnitDocumentController extends Controller
     {
         $data = $r->validated();
 
-        // fallback jika kosong
-        $data['submitted_at']   = $data['submitted_at']   ?? now();
+        // Waktu pengajuan diisi otomatis (WIB)
+        $data['submitted_at']   = now();
         $data['sk_protap_date'] = $data['sk_protap_date'] ?? null;
+        $data['needed_at']      = $data['needed_at'] ?? null;
 
         // WAJIB: isi kolom pemilik pengajuan
         $data['created_by']  = $r->user()->id;
         $data['submitted_by'] = $r->user()->id;
 
-        // simpan file jika user upload file
+        $uploaded = false;
         if ($r->hasFile('file_upload')) {
             $path = $r->file('file_upload')->store('documents', 'public');
             $data['file_path'] = $path;
+            $uploaded = true;
         }
 
-        // kalau user memilih pakai tautan saja, pastikan file_path null
-        if (!isset($data['file_upload'])) {
+        unset($data['file_upload']);
+
+        if (!$uploaded) {
             $data['file_path'] = $data['file_path'] ?? null;
         }
 
