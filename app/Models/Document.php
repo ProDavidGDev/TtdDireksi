@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 use App\Models\User;
+use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 class Document extends Model
 {
@@ -42,6 +44,25 @@ class Document extends Model
         'submitted_by',
         'resubmitted_at',
     ];
+        'employee_nik', 'employee_name', 'unit_name',
+        'submitted_at', 'sk_protap_date', 'needed_at',
+        'doc_type', 'doc_category', 'doc_pages', 'purpose', 'purpose_detail',
+        'file_url', 'file_path',
+        'created_by', 'submitted_by', 'resubmitted_at',
+    'employee_nik','employee_name','unit_name',
+    'submitted_at','sk_protap_date','needed_at',
+    'doc_type','doc_pages','purpose','purpose_detail',
+    'needs_stamp','file_url','file_path',
+    'created_by','submitted_by', 'resubmitted_at', 'qr_required',      // <- penting
+];
+        'employee_nik','employee_name','unit_name',
+        'submitted_at','sk_protap_date','needed_at',
+        'doc_type','doc_category','doc_pages','purpose','purpose_detail',
+        'needs_stamp','file_url','file_path',
+        'created_by','submitted_by', 'resubmitted_at', 'qr_required',
+        'is_cito',
+    ];
+
 
     /* ====== Field proses dikunci (diubah per-role via controller) ====== */
     protected $guarded = [
@@ -100,6 +121,20 @@ class Document extends Model
         'is_stamped'          => 'boolean',
         'qr_required'         => 'boolean',
         'resubmitted_at'      => 'datetime',
+        'submitted_at'          => 'datetime',
+        'sk_protap_date'        => 'date',
+        'needed_at'             => 'date',
+        'is_cito'               => 'boolean',
+        'fwd_to_secretary_at'   => 'datetime',
+        'fwd_to_director_at'    => 'datetime',
+        'approved_at'           => 'datetime',
+        'released_at'           => 'datetime',
+        'delivered_at'          => 'datetime',
+        'is_stamped'            => 'boolean',
+        'qr_required'           => 'boolean',
+        'resubmitted_at'        => 'datetime',
+        'needed_at'             => 'date',
+        'is_cito'               => 'boolean',
     ];
 
     /* ========================= Scopes ========================== */
@@ -249,6 +284,7 @@ class Document extends Model
     }
 
     /* ==================== Otomasi Alur Dokumen ==================== */
+
     protected static function booted(): void
     {
         static::saving(function (Document $document) {
@@ -312,6 +348,23 @@ class Document extends Model
     public function requiresQr(): bool
     {
         return (bool) $this->qr_required;
+      
+    /** Tentukan apakah dokumen harus ditandai sebagai CITO. */
+    public static function shouldMarkAsCito($neededAt): bool
+    {
+        if (empty($neededAt)) {
+            return false;
+        }
+
+        if (!$neededAt instanceof CarbonInterface) {
+            try {
+                $neededAt = Carbon::parse($neededAt);
+            } catch (\Throwable $e) {
+                return false;
+            }
+        }
+
+        return $neededAt->lessThanOrEqualTo(now()->addDays(2));
     }
 
     /* ========================== Relasi =========================== */

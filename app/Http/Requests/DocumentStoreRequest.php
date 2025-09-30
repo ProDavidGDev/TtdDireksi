@@ -31,6 +31,7 @@ class DocumentStoreRequest extends FormRequest
 
             'sk_protap_date'  => 'nullable|date',
             'needed_at'       => 'nullable|date',
+            'needed_at'       => 'required|date',
 
             // INTERNAL / EKSTERNAL
             'doc_type'        => 'required|in:INTERNAL,EKSTERNAL',
