@@ -25,6 +25,7 @@ class Document extends Model
     public const SEC_DONE    = 'DONE';
     public const SEC_CANCEL  = 'CANCEL';
 
+    public const UNIT_INPUT_FIELDS = [
     /* ====== Field yang aman diisi Unit saat submit ====== */
     protected $fillable = [
         'employee_nik',
@@ -63,6 +64,8 @@ class Document extends Model
         'is_cito',
     ];
 
+    /* ====== Field yang aman diisi Unit saat submit ====== */
+    protected $fillable = self::UNIT_INPUT_FIELDS;
 
     /* ====== Field proses dikunci (diubah per-role via controller) ====== */
     protected $guarded = [
@@ -284,7 +287,6 @@ class Document extends Model
     }
 
     /* ==================== Otomasi Alur Dokumen ==================== */
-
     protected static function booted(): void
     {
         static::saving(function (Document $document) {
