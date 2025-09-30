@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
+use Illuminate\Support\Carbon;
 
 class Document extends Model
 {
@@ -23,12 +24,12 @@ class Document extends Model
 
     /* ====== Hanya field yang diisi Unit saat submit (aman) ====== */
     protected $fillable = [
-    'employee_nik','employee_name','unit_name',
-    'submitted_at','sk_protap_date',
-    'doc_type','doc_pages','purpose','purpose_detail',
-    'needs_stamp','file_url','file_path',
-    'created_by','submitted_by', 'resubmitted_at', 'qr_required',      // <- penting
-];
+        'employee_nik', 'employee_name', 'unit_name',
+        'submitted_at', 'sk_protap_date', 'needed_at',
+        'doc_type', 'doc_category', 'doc_pages', 'purpose', 'purpose_detail',
+        'file_url', 'file_path',
+        'created_by', 'submitted_by', 'resubmitted_at',
+    ];
 
 
     /* ====== Field proses dikunci (diubah per-role via controller) ====== */
@@ -63,12 +64,13 @@ class Document extends Model
     protected $casts = [
         'submitted_at'          => 'datetime',
         'sk_protap_date'        => 'date',
+        'needed_at'             => 'date',
+        'is_cito'               => 'boolean',
         'fwd_to_secretary_at'   => 'datetime',
         'fwd_to_director_at'    => 'datetime',
         'approved_at'           => 'datetime',
         'released_at'           => 'datetime',
         'delivered_at'          => 'datetime',
-        'needs_stamp'           => 'boolean',
         'is_stamped'            => 'boolean',
         'qr_required'           => 'boolean',
         'resubmitted_at'        => 'datetime', 
@@ -190,6 +192,72 @@ public function isFinal(): bool
         if ($this->fwd_to_director_at)  return 'Ke Direktur';
         if ($this->fwd_to_secretary_at) return 'Ke Sekretaris';
         return 'Belum Diteruskan';
+    }
+
+    /* ==================== Otomasi Alur Dokumen ==================== */
+
+    protected static function booted(): void
+    {
+        static::saving(function (Document $document) {
+            $document->syncWorkflowFlags();
+        });
+    }
+
+    public function syncWorkflowFlags(): void
+    {
+        $this->needs_stamp = self::needsStampFor($this->doc_category);
+        $this->is_cito     = self::isCitoRequired($this->needed_at);
+
+        [$qrRequired, $ttdMethod] = self::determineSignatureHandling($this->doc_type, (int) $this->doc_pages);
+        $this->qr_required = $qrRequired;
+        $this->ttd_method  = $ttdMethod;
+
+        if (!$this->qr_required) {
+            $this->qr_token = null;
+            $this->qr_url   = null;
+        }
+    }
+
+    public static function needsStampFor(?string $category): bool
+    {
+        return strtoupper((string) $category) === 'SPO';
+    }
+
+    public static function isCitoRequired($neededAt): bool
+    {
+        if (!$neededAt) {
+            return false;
+        }
+
+        $date = $neededAt instanceof Carbon ? $neededAt : Carbon::parse($neededAt);
+        return now(config('app.timezone'))->diffInDays($date, false) < 2;
+    }
+
+    /**
+     * Tentukan apakah dokumen memakai QR code atau tanda tangan digital langsung.
+     *
+     * @return array{0:bool,1:?string}
+     */
+    public static function determineSignatureHandling(?string $docType, int $pages): array
+    {
+        $normalizedType = strtoupper((string) $docType ?: 'INTERNAL');
+        $pages = max($pages, 0);
+
+        if ($pages > 20) {
+            if ($normalizedType === 'INTERNAL') {
+                return [true, 'INTERNAL'];
+            }
+
+            return [false, 'EKSTERNAL'];
+        }
+
+        // <= 20 lembar: tanda tangan digital langsung
+        return [false, $normalizedType === 'EKSTERNAL' ? 'EKSTERNAL' : 'INTERNAL'];
+    }
+
+    public function requiresQr(): bool
+    {
+        return (bool) $this->qr_required;
     }
 
     /* ========================== Relasi =========================== */

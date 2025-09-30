@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Document;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use App\Http\Requests\ReviseRequest;
 use App\Http\Requests\RejectRequest;
 
@@ -12,36 +13,81 @@ class DocumentActionController extends Controller
 {
     public function signForm(Document $document)
     {
-        // hanya bisa kalau sudah diforward ke Direktur
+        $this->authorize('approve', $document);
+
         if (is_null($document->fwd_to_director_at)) abort(403);
-        return view('documents.sign', compact('document'));
+
+        $palette = config('signatures.director', []);
+
+        return view('documents.sign', [
+            'document' => $document,
+            'palette'  => $palette,
+        ]);
     }
 
     public function signStore(Request $r, Document $document)
     {
-        $r->validate(['signature_data' => 'required|string']); // base64 PNG dari canvas
+        $this->authorize('approve', $document);
 
-        $data = $r->input('signature_data');
-        // Terima dataURL "data:image/png;base64,...." atau langsung base64
-        if (strpos($data, 'base64,') !== false) {
-            $data = substr($data, strpos($data, 'base64,') + 7);
+        if (is_null($document->fwd_to_director_at)) abort(403);
+
+        $r->validate([
+            'signature_color' => 'required|string',
+        ]);
+
+        $palette = config('signatures.director', []);
+        $color   = strtolower($r->input('signature_color'));
+
+        if (!array_key_exists($color, $palette)) {
+            return back()->with('err', 'Warna tanda tangan tidak tersedia.');
         }
 
-        $png = base64_decode($data);
-        if ($png === false) {
-            return back()->with('err','Gagal memproses data tanda tangan.');
+        $preset   = $palette[$color];
+        $filename = $preset['filename'] ?? 'signature-'.$color.'.png';
+        $encoded  = $preset['data'] ?? null;
+
+        if (empty($encoded)) {
+            return back()->with('err', 'Data tanda tangan preset tidak ditemukan di konfigurasi.');
         }
 
-        $dir = 'signatures';
-        $filename = 'sign_'.$document->id.'_'.time().'.png';
-        Storage::disk('public')->put($dir.'/'.$filename, $png);
+        $binary = base64_decode($encoded, true);
 
-        // simpan path tanpa approve
+        if ($binary === false) {
+            return back()->with('err', 'Gagal memuat tanda tangan preset.');
+        }
+
+        $targetDir  = 'signatures';
+        $extension  = pathinfo($filename, PATHINFO_EXTENSION) ?: 'png';
+        $targetName = 'doc_'.$document->id.'_'. $color .'.'.$extension;
+        Storage::disk('public')->put($targetDir.'/'.$targetName, $binary);
+
         $document->forceFill([
-            'director_signature_path' => $dir.'/'.$filename,
+            'director_signature_path' => $targetDir.'/'.$targetName,
+            'signature_color'         => $color,
         ])->save();
 
-        return back()->with('ok','Tanda tangan disimpan di server. Anda juga bisa mengunduh PNG dari halaman ini.');
+        return back()->with('ok', 'Tanda tangan warna '.strtoupper($color).' siap digunakan.');
+    }
+
+    public function generateQr(Request $r, Document $document)
+    {
+        $this->authorize('approve', $document);
+
+        if (is_null($document->fwd_to_director_at)) abort(403);
+
+        if (!$document->requiresQr()) {
+            return back()->with('err', 'Dokumen ini tidak memerlukan QR code.');
+        }
+
+        $token = Str::uuid()->toString();
+        $url   = route('signatures.proof', $token);
+
+        $document->forceFill([
+            'qr_token' => $token,
+            'qr_url'   => $url,
+        ])->save();
+
+        return back()->with('ok', 'QR code diperbarui dan siap dibagikan.');
     }
 
     // APPROVE (hanya direktur)
@@ -55,6 +101,14 @@ public function approve(Request $r, Document $document)
             'approved_at' => now(),
             'approved_by' => $r->user()->id,
         ]);
+
+        if ($document->requiresQr() && empty($document->qr_token)) {
+            $token = Str::uuid()->toString();
+            $document->forceFill([
+                'qr_token' => $token,
+                'qr_url'   => route('signatures.proof', $token),
+            ])->save();
+        }
 
         return back()->with('ok', 'Dokumen di-approve.');
     }

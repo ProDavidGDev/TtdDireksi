@@ -11,6 +11,7 @@ use App\Http\Controllers\PostAccController;
 use App\Http\Controllers\SecretaryFinalizeController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Admin\RoleController as AdminRoleController;
+use App\Http\Controllers\SignatureProofController;
 
 /*
 |--------------------------------------------------------------------------
@@ -24,6 +25,8 @@ Auth::routes(); // jika mau tutup register publik: Auth::routes(['register' => f
 | App routes (wajib login)
 |--------------------------------------------------------------------------
 */
+Route::get('signatures/verify/{token}', SignatureProofController::class)->name('signatures.proof');
+
 Route::middleware(['auth'])->group(function () {
 
     // optional: redirect home per-role
@@ -84,6 +87,7 @@ Route::middleware('role:head_legal,secretary')->group(function () {
     Route::middleware('role:director')->group(function () {
     Route::get('documents/{document}/sign',   [DocumentActionController::class,'signForm'])->name('documents.sign_form');
     Route::post('documents/{document}/sign',  [DocumentActionController::class,'signStore'])->name('documents.sign_store');
+    Route::post('documents/{document}/generate-qr', [DocumentActionController::class,'generateQr'])->name('documents.generate_qr');
     Route::post('documents/{document}/approve',[DocumentActionController::class,'approve'])->name('documents.approve');
     Route::post('documents/{document}/reject', [DocumentActionController::class,'reject'])->name('documents.reject');
     Route::post('documents/{document}/revise', [DocumentActionController::class,'revise'])->name('documents.revise');

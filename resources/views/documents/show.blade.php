@@ -23,10 +23,11 @@
       <div class="col-md-6">
         <dl class="row mb-0">
           <dt class="col-sm-5">Timestamp Pengajuan</dt><dd class="col-sm-7">{{ $document->submitted_at }}</dd>
-          <dt class="col-sm-5">NIK</dt><dd class="col-sm-7">{{ $document->employee_nik }}</dd>
-          <dt class="col-sm-5">Nama</dt><dd class="col-sm-7">{{ $document->employee_name }}</dd>
-          <dt class="col-sm-5">Unit</dt><dd class="col-sm-7">{{ $document->unit_name }}</dd>
+          <dt class="col-sm-5">NIK</dt><dd class="col-sm-7">{{ $document->employee_nik ?: '-' }}</dd>
+          <dt class="col-sm-5">Nama</dt><dd class="col-sm-7">{{ $document->employee_name ?: '-' }}</dd>
+          <dt class="col-sm-5">Unit</dt><dd class="col-sm-7">{{ $document->unit_name ?: '-' }}</dd>
           <dt class="col-sm-5">Jenis Dokumen</dt><dd class="col-sm-7">{{ $document->doc_type }}</dd>
+          <dt class="col-sm-5">Kategori</dt><dd class="col-sm-7">{{ $document->doc_category ?? '-' }}</dd>
           <dt class="col-sm-5">Jumlah Lembar</dt><dd class="col-sm-7">{{ $document->doc_pages }}</dd>
         </dl>
       </div>
@@ -35,6 +36,8 @@
           <dt class="col-sm-5">Keperluan</dt><dd class="col-sm-7">{{ $document->purpose }}</dd>
           <dt class="col-sm-5">Penjelasan</dt><dd class="col-sm-7">{{ $document->purpose_detail ?: '-' }}</dd>
           <dt class="col-sm-5">SK/Protap</dt><dd class="col-sm-7">{{ $document->sk_protap_date ?: '-' }}</dd>
+          <dt class="col-sm-5">Tanggal Dibutuhkan</dt><dd class="col-sm-7">{{ optional($document->needed_at)->format('d/m/Y') ?? '-' }}</dd>
+          <dt class="col-sm-5">Status CITO</dt><dd class="col-sm-7">{{ $document->is_cito ? 'CITO (≤ 2 hari)' : 'Normal' }}</dd>
           <dt class="col-sm-5">Perlu Stempel</dt><dd class="col-sm-7">{{ $document->needs_stamp ? 'Ya' : 'Tidak' }}</dd>
 
           <dt class="col-sm-5">Sumber Dokumen</dt>
@@ -91,6 +94,7 @@
         <dt class="col-sm-3">Tempat</dt><dd class="col-sm-9">{{ $document->approval_place ?: '-' }}</dd>
         <dt class="col-sm-3">Waktu</dt><dd class="col-sm-9">{{ $document->approved_at ?: '-' }}</dd>
         <dt class="col-sm-3">Jenis TTD</dt><dd class="col-sm-9">{{ $document->ttd_method ?: '-' }}</dd>
+        <dt class="col-sm-3">Warna TTD</dt><dd class="col-sm-9">{{ $document->signature_color ? ucfirst($document->signature_color) : '-' }}</dd>
 
         <dt class="col-sm-3">TTD Direktur (PNG)</dt>
         <dd class="col-sm-9">
