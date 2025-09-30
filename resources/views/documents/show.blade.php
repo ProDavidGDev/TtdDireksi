@@ -28,6 +28,15 @@
           <dt class="col-sm-5">Unit</dt><dd class="col-sm-7">{{ $document->unit_name ?: '-' }}</dd>
           <dt class="col-sm-5">Jenis Dokumen</dt><dd class="col-sm-7">{{ $document->doc_type }}</dd>
           <dt class="col-sm-5">Kategori</dt><dd class="col-sm-7">{{ $document->doc_category ?? '-' }}</dd>
+          <dt class="col-sm-5">Kategori Dokumen</dt><dd class="col-sm-7">{{ $document->doc_category }}</dd>
+          <dt class="col-sm-5">Status CITO</dt>
+          <dd class="col-sm-7">
+            @if($document->is_cito)
+              <span class="badge badge-danger">CITO</span>
+            @else
+              <span class="badge badge-secondary">Reguler</span>
+            @endif
+          </dd>
           <dt class="col-sm-5">Jumlah Lembar</dt><dd class="col-sm-7">{{ $document->doc_pages }}</dd>
         </dl>
       </div>
@@ -38,6 +47,7 @@
           <dt class="col-sm-5">SK/Protap</dt><dd class="col-sm-7">{{ $document->sk_protap_date ?: '-' }}</dd>
           <dt class="col-sm-5">Tanggal Dibutuhkan</dt><dd class="col-sm-7">{{ optional($document->needed_at)->format('d/m/Y') ?? '-' }}</dd>
           <dt class="col-sm-5">Status CITO</dt><dd class="col-sm-7">{{ $document->is_cito ? 'CITO (≤ 2 hari)' : 'Normal' }}</dd>
+          <dt class="col-sm-5">Tanggal Dibutuhkan</dt><dd class="col-sm-7">{{ $document->needed_at ? $document->needed_at->format('Y-m-d') : '-' }}</dd>
           <dt class="col-sm-5">Perlu Stempel</dt><dd class="col-sm-7">{{ $document->needs_stamp ? 'Ya' : 'Tidak' }}</dd>
 
           <dt class="col-sm-5">Sumber Dokumen</dt>

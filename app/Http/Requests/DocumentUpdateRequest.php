@@ -15,6 +15,7 @@ class DocumentUpdateRequest extends FormRequest
     {
         $this->merge([
             'employee_nik' => $this->employee_nik ? preg_replace('/\D+/', '', $this->employee_nik) : null,
+            'needs_stamp'  => $this->boolean('needs_stamp'),
             'file_url'     => trim((string) $this->file_url) ?: null,
             'needed_at'    => $this->filled('needed_at') ? $this->needed_at : null,
             'doc_category' => $this->doc_category ? strtoupper($this->doc_category) : null,
@@ -40,6 +41,7 @@ class DocumentUpdateRequest extends FormRequest
 
             'sk_protap_date' => 'nullable|date',
             'needed_at'      => 'nullable|date',
+            'needed_at'      => 'required|date',
 
             // dropdown INTERNAL / EKSTERNAL
             'doc_type'       => 'required|in:INTERNAL,EKSTERNAL',
