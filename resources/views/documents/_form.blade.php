@@ -23,7 +23,7 @@
   <div class="form-group col-md-4">
     <label>Waktu Pengajuan</label>
     <input type="datetime-local" name="submitted_at" class="form-control"
-           value="{{ old('submitted_at', (isset($doc) && $doc->submitted_at) ? $doc->submitted_at->format('Y-m-d\TH:i') : now()->format('Y-m-d\TH:i')) }}"
+           value="{{ old('submitted_at', (isset($doc) && $doc->submitted_at) ? $doc->submitted_at->format('Y-m-d\\TH:i') : now()->format('Y-m-d\\TH:i')) }}"
            required>
   </div>
   <div class="form-group col-md-4">
@@ -50,14 +50,15 @@
   <textarea name="purpose_detail" class="form-control" rows="3">{{ old('purpose_detail', $doc->purpose_detail ?? '') }}</textarea>
 </div>
 
-@if($showFileUrl)
 <div class="form-row">
-  <div class="form-group col-md-9">
-    <label>Link File (Google Drive)</label>
-    <input type="url" name="file_url" class="form-control"
-           value="{{ old('file_url', $doc->file_url ?? '') }}">
-  </div>
-  <div class="form-group col-md-3">
+  @if($showFileUrl)
+    <div class="form-group col-md-9">
+      <label>Link File (Google Drive)</label>
+      <input type="url" name="file_url" class="form-control"
+             value="{{ old('file_url', $doc->file_url ?? '') }}">
+    </div>
+  @endif
+  <div class="form-group {{ $showFileUrl ? 'col-md-3' : 'col-md-4' }}">
     <label>Perlu Stempel RS?</label>
     @php($ns = old('needs_stamp', $doc->needs_stamp ?? 0))
     <select name="needs_stamp" class="form-control" required>
@@ -66,7 +67,6 @@
     </select>
   </div>
 </div>
-@endif
 
 <div class="form-row">
   <div class="form-group col-md-4">
@@ -77,14 +77,4 @@
       <option value="EKSTERNAL" {{ $dt==='EKSTERNAL' ? 'selected' : '' }}>EKSTERNAL</option>
     </select>
   </div>
-  @if(!$showFileUrl)
-    <div class="form-group col-md-4 col-lg-3">
-      <label>Perlu Stempel RS?</label>
-      @php($ns = old('needs_stamp', $doc->needs_stamp ?? 0))
-      <select name="needs_stamp" class="form-control" required>
-        <option value="0" {{ $ns==0 ? 'selected' : '' }}>Tidak</option>
-        <option value="1" {{ $ns==1 ? 'selected' : '' }}>Ya</option>
-      </select>
-    </div>
-  @endif
 </div>
