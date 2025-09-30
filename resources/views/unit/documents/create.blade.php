@@ -59,7 +59,8 @@
       });
     });
 
-    toggleSource(document.querySelector('input[name="source_mode"]:checked').value);
+    var checked = document.querySelector('input[name="source_mode"]:checked');
+    toggleSource(checked ? checked.value : 'upload');
   })();
 </script>
 @endsection

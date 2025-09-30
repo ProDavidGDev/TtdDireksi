@@ -56,6 +56,7 @@
       <label>Link File (Google Drive)</label>
       <input type="url" name="file_url" class="form-control"
              value="{{ old('file_url', $doc->file_url ?? '') }}">
+      <small class="form-text text-warning">Pastikan tautan dapat diunduh tanpa meminta akses.</small>
     </div>
   @endif
   <div class="form-group {{ $showFileUrl ? 'col-md-3' : 'col-md-4' }}">
