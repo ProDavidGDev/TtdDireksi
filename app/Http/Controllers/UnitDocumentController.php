@@ -26,8 +26,8 @@ class UnitDocumentController extends Controller
     {
         $data = $r->validated();
 
-        // fallback jika kosong
-        $data['submitted_at']   = $data['submitted_at']   ?? now();
+        // Waktu pengajuan diisi otomatis (WIB)
+        $data['submitted_at']   = now();
         $data['sk_protap_date'] = $data['sk_protap_date'] ?? null;
 
         // WAJIB: isi kolom pemilik pengajuan
