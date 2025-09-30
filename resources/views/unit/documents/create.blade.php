@@ -5,7 +5,7 @@
 <h4>Ajukan Dokumen</h4>
 <form method="post" action="{{ route('unit.documents.store') }}" enctype="multipart/form-data">
   @csrf
-  @include('documents._form', ['showFileUrl' => false]) {{-- field umum: NIK, Nama, dst. --}}
+  @include('documents._form') {{-- field umum: NIK, Nama, dst. --}}
 
   <hr>
   <h5 class="mb-2">Sumber Dokumen</h5>
@@ -47,6 +47,23 @@
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
+    var sharedLinkInput = document.querySelector('form input[name="file_url"]');
+    if (sharedLinkInput && !sharedLinkInput.closest('#box_link')) {
+      var sharedGroup = sharedLinkInput.closest('.form-group');
+      if (sharedGroup && sharedGroup.parentNode) {
+        sharedGroup.parentNode.removeChild(sharedGroup);
+      }
+
+      var stampSelect = document.querySelector('select[name="needs_stamp"]');
+      if (stampSelect) {
+        var stampGroup = stampSelect.closest('.form-group');
+        if (stampGroup) {
+          stampGroup.classList.remove('col-md-3');
+          stampGroup.classList.add('col-md-4', 'ml-auto');
+        }
+      }
+    }
+
     var uploadBox = document.getElementById('box_upload');
     var linkBox = document.getElementById('box_link');
     var linkWarning = document.getElementById('link_warning');
