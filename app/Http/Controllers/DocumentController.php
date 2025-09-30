@@ -87,6 +87,8 @@ class DocumentController extends Controller
         // update field yang fillable (data unit)
         $data = $r->validated();
 
+        $data['is_cito'] = Document::shouldMarkAsCito($data['needed_at'] ?? null);
+
         if ($r->hasFile('file_upload')) {
             $data['file_path'] = $r->file('file_upload')->store('documents', 'public');
         }
