@@ -4,7 +4,7 @@
 
 <h4>Ajukan Dokumen</h4>
 <form method="post" action="{{ route('unit.documents.store') }}" enctype="multipart/form-data"> @csrf
-  @include('documents._form', ['showFileUrl' => false]) {{-- field umum: NIK, Nama, dst. --}}
+  @include('documents._form') {{-- field umum: NIK, Nama, dst. --}}
 
   <hr>
   <h5 class="mb-2">Sumber Dokumen</h5>
@@ -48,8 +48,26 @@
 </form>
 
 <script>
+  (function () {
+    var sharedLinkInput = document.querySelector('input[name="file_url"]');
+    if (sharedLinkInput) {
+      var sharedGroup = sharedLinkInput.closest('.form-group');
+      if (sharedGroup) {
+        sharedGroup.parentNode.removeChild(sharedGroup);
+      }
+      var stampSelect = document.querySelector('select[name="needs_stamp"]');
+      if (stampSelect) {
+        var stampGroup = stampSelect.closest('.form-group');
+        if (stampGroup && !stampGroup.classList.contains('ml-auto')) {
+          stampGroup.classList.add('ml-auto');
+        }
+      }
+    }
+  })();
+
   function toggleSource() {
-    var mode = document.querySelector('input[name="source_mode"]:checked').value;
+    var checked = document.querySelector('input[name="source_mode"]:checked');
+    var mode = checked ? checked.value : 'upload';
     document.getElementById('box_upload').style.display = (mode === 'upload') ? '' : 'none';
     document.getElementById('box_link').style.display   = (mode === 'link')   ? '' : 'none';
     document.getElementById('link_warning').style.display = (mode === 'link') ? '' : 'none';
