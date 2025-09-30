@@ -48,6 +48,8 @@ class UnitDocumentController extends Controller
             $data['file_path'] = $data['file_path'] ?? null;
         }
 
+        $data['is_cito'] = Document::shouldMarkAsCito($data['needed_at'] ?? null);
+
         Document::create($data);
 
         return redirect()

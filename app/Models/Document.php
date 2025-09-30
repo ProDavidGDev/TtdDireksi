@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Carbon\CarbonInterface;
 
 class Document extends Model
 {
@@ -29,6 +30,18 @@ class Document extends Model
         'doc_type', 'doc_category', 'doc_pages', 'purpose', 'purpose_detail',
         'file_url', 'file_path',
         'created_by', 'submitted_by', 'resubmitted_at',
+    'employee_nik','employee_name','unit_name',
+    'submitted_at','sk_protap_date','needed_at',
+    'doc_type','doc_pages','purpose','purpose_detail',
+    'needs_stamp','file_url','file_path',
+    'created_by','submitted_by', 'resubmitted_at', 'qr_required',      // <- penting
+];
+        'employee_nik','employee_name','unit_name',
+        'submitted_at','sk_protap_date','needed_at',
+        'doc_type','doc_category','doc_pages','purpose','purpose_detail',
+        'needs_stamp','file_url','file_path',
+        'created_by','submitted_by', 'resubmitted_at', 'qr_required',
+        'is_cito',
     ];
 
 
@@ -73,7 +86,9 @@ class Document extends Model
         'delivered_at'          => 'datetime',
         'is_stamped'            => 'boolean',
         'qr_required'           => 'boolean',
-        'resubmitted_at'        => 'datetime', 
+        'resubmitted_at'        => 'datetime',
+        'needed_at'             => 'date',
+        'is_cito'               => 'boolean',
     ];
 
     /* ========================= Scopes ========================== */
@@ -258,6 +273,22 @@ public function isFinal(): bool
     public function requiresQr(): bool
     {
         return (bool) $this->qr_required;
+    /** Tentukan apakah dokumen harus ditandai sebagai CITO. */
+    public static function shouldMarkAsCito($neededAt): bool
+    {
+        if (empty($neededAt)) {
+            return false;
+        }
+
+        if (!$neededAt instanceof CarbonInterface) {
+            try {
+                $neededAt = Carbon::parse($neededAt);
+            } catch (\Throwable $e) {
+                return false;
+            }
+        }
+
+        return $neededAt->lessThanOrEqualTo(now()->addDays(2));
     }
 
     /* ========================== Relasi =========================== */
