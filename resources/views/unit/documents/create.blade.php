@@ -22,7 +22,8 @@
     </div>
   </div>
 
-  <div id="link_warning" class="alert alert-warning py-2 px-3 {{ $sourceMode === 'link' ? '' : 'd-none' }}">
+  <div id="link_warning" class="alert alert-warning py-2 px-3 {{ $sourceMode === 'link' ? '' : 'd-none' }}"
+       style="{{ $sourceMode === 'link' ? '' : 'display:none' }}">
     <strong>Perhatian!</strong> Pastikan tautan dapat diakses publik dan file dapat diunduh tanpa permintaan izin.
   </div>
 
@@ -46,21 +47,44 @@
 
 <script>
   (function () {
-    function toggleSource(mode) {
-      document.getElementById('box_upload').style.display = mode === 'upload' ? '' : 'none';
-      document.getElementById('box_link').style.display = mode === 'link' ? '' : 'none';
-      document.getElementById('link_warning').classList.toggle('d-none', mode !== 'link');
+    var sharedLinkInput = document.querySelector('input[name="file_url"]');
+    if (sharedLinkInput) {
+      var sharedGroup = sharedLinkInput.closest('.form-group');
+      if (sharedGroup && sharedGroup.parentNode) {
+        sharedGroup.parentNode.removeChild(sharedGroup);
+      }
+
+      var stampSelect = document.querySelector('select[name="needs_stamp"]');
+      if (stampSelect) {
+        var stampGroup = stampSelect.closest('.form-group');
+        if (stampGroup && !stampGroup.classList.contains('ml-auto')) {
+          stampGroup.classList.add('ml-auto');
+        }
+      }
     }
 
-    var radios = document.querySelectorAll('input[name="source_mode"]');
-    radios.forEach(function (radio) {
-      radio.addEventListener('change', function (event) {
-        toggleSource(event.target.value);
-      });
-    });
+    var uploadBox = document.getElementById('box_upload');
+    var linkBox = document.getElementById('box_link');
+    var linkWarning = document.getElementById('link_warning');
+    var uploadRadio = document.getElementById('src_upload');
+    var linkRadio = document.getElementById('src_link');
 
-    var checked = document.querySelector('input[name="source_mode"]:checked');
-    toggleSource(checked ? checked.value : 'upload');
+    function toggleSource() {
+      var checked = document.querySelector('input[name="source_mode"]:checked');
+      var mode = checked ? checked.value : 'upload';
+
+      if (uploadBox) uploadBox.style.display = mode === 'upload' ? '' : 'none';
+      if (linkBox) linkBox.style.display = mode === 'link' ? '' : 'none';
+      if (linkWarning) {
+        var showLink = mode === 'link';
+        linkWarning.style.display = showLink ? '' : 'none';
+        linkWarning.classList.toggle('d-none', !showLink);
+      }
+    }
+
+    if (uploadRadio) uploadRadio.addEventListener('change', toggleSource);
+    if (linkRadio) linkRadio.addEventListener('change', toggleSource);
+    toggleSource();
   })();
 </script>
 @endsection
