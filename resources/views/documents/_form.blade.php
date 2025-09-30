@@ -1,4 +1,5 @@
 @php($doc = $document ?? null)
+@php($showFileUrl = $showFileUrl ?? true)
 
 <div class="form-row">
   <div class="form-group col-md-4">
@@ -50,12 +51,14 @@
 </div>
 
 <div class="form-row">
-  <div class="form-group col-md-9">
-    <label>Link File (Google Drive)</label>
-    <input type="url" name="file_url" class="form-control"
-           value="{{ old('file_url', $doc->file_url ?? '') }}">
-  </div>
-  <div class="form-group col-md-3">
+  @if($showFileUrl)
+    <div class="form-group col-md-9">
+      <label>Link File (Google Drive)</label>
+      <input type="url" name="file_url" class="form-control"
+             value="{{ old('file_url', $doc->file_url ?? '') }}">
+    </div>
+  @endif
+  <div class="form-group {{ $showFileUrl ? 'col-md-3' : 'col-md-3 ml-auto' }}">
     <label>Perlu Stempel RS?</label>
     @php($ns = old('needs_stamp', $doc->needs_stamp ?? 0))
     <select name="needs_stamp" class="form-control" required>

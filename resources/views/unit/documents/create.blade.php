@@ -4,20 +4,28 @@
 
 <h4>Ajukan Dokumen</h4>
 <form method="post" action="{{ route('unit.documents.store') }}" enctype="multipart/form-data"> @csrf
-  @include('documents._form') {{-- field umum: NIK, Nama, dst. --}}
+  @include('documents._form', ['showFileUrl' => false]) {{-- field umum: NIK, Nama, dst. --}}
 
   <hr>
   <h5 class="mb-2">Sumber Dokumen</h5>
 
+  @php($sourceMode = old('source_mode', 'upload'))
+
   <div class="form-group">
     <div class="custom-control custom-radio custom-control-inline">
-      <input class="custom-control-input" type="radio" name="source_mode" id="src_upload" value="upload" checked>
+      <input class="custom-control-input" type="radio" name="source_mode" id="src_upload" value="upload"
+             {{ $sourceMode === 'upload' ? 'checked' : '' }}>
       <label class="custom-control-label" for="src_upload">Upload dari perangkat</label>
     </div>
     <div class="custom-control custom-radio custom-control-inline">
-      <input class="custom-control-input" type="radio" name="source_mode" id="src_link" value="link">
+      <input class="custom-control-input" type="radio" name="source_mode" id="src_link" value="link"
+             {{ $sourceMode === 'link' ? 'checked' : '' }}>
       <label class="custom-control-label" for="src_link">Pakai tautan (Google Drive, dsb.)</label>
     </div>
+  </div>
+
+  <div id="link_warning" class="alert alert-warning" style="display:none">
+    Pastikan tautan dapat diakses dan diunduh tanpa meminta izin terlebih dahulu.
   </div>
 
   <div id="box_upload">
@@ -31,7 +39,8 @@
   <div id="box_link" style="display:none">
     <div class="form-group">
       <label>Tautan Dokumen</label>
-      <input type="url" name="file_url" class="form-control" placeholder="https://drive.google.com/....">
+      <input type="url" name="file_url" class="form-control" placeholder="https://drive.google.com/...."
+             value="{{ old('file_url') }}">
     </div>
   </div>
 
@@ -41,10 +50,12 @@
 <script>
   function toggleSource() {
     var mode = document.querySelector('input[name="source_mode"]:checked').value;
-    document.getElementById('box_upload').style.display = (mode==='upload') ? '' : 'none';
-    document.getElementById('box_link').style.display   = (mode==='link')   ? '' : 'none';
+    document.getElementById('box_upload').style.display = (mode === 'upload') ? '' : 'none';
+    document.getElementById('box_link').style.display   = (mode === 'link')   ? '' : 'none';
+    document.getElementById('link_warning').style.display = (mode === 'link') ? '' : 'none';
   }
   document.getElementById('src_upload').onchange = toggleSource;
   document.getElementById('src_link').onchange   = toggleSource;
+  toggleSource();
 </script>
 @endsection
