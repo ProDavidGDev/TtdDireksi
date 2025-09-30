@@ -29,7 +29,6 @@ class DocumentUpdateRequest extends FormRequest
             'employee_name'  => 'required|string|max:150',
             'unit_name'      => 'required|string|max:150',
 
-            'submitted_at'   => 'nullable|date',
             'sk_protap_date' => 'nullable|date',
             'needed_at'      => 'nullable|date',
             'needed_at'      => 'required|date',

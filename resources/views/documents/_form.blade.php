@@ -21,6 +21,29 @@
 
 <div class="form-row">
   <div class="form-group col-md-6 col-lg-3">
+    <label>Waktu Pengajuan</label>
+    @php($submittedAt = (isset($doc) && $doc->submitted_at)
+        ? $doc->submitted_at->timezone(config('app.timezone'))
+        : now())
+    <input type="text" class="form-control" value="{{ $submittedAt->format('d/m/Y H:i') }} WIB" disabled>
+    <small class="form-text text-muted">Terisi otomatis saat pengajuan dikirim.</small>
+  </div>
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="sk_protap_date">Tanggal SK/Protap</label>
+    <input type="date" id="sk_protap_date" name="sk_protap_date" class="form-control"
+           value="{{ old('sk_protap_date', (isset($doc) && $doc->sk_protap_date) ? $doc->sk_protap_date->format('Y-m-d') : '') }}">
+  </div>
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="needed_at" class="mb-1">
+      Tanggal Dokumen
+      <span class="d-block small text-muted font-weight-normal">Dibutuhkan / Digunakan</span>
+    </label>
+    <input type="date" id="needed_at" name="needed_at" class="form-control"
+           value="{{ old('needed_at', (isset($doc) && $doc->needed_at) ? $doc->needed_at->format('Y-m-d') : '') }}">
+  </div>
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="doc_pages">Jumlah Lembar</label>
+    <input type="number" min="1" id="doc_pages" name="doc_pages" class="form-control"
     <label for="submitted_at">Waktu Pengajuan</label>
     <input type="datetime-local" id="submitted_at" name="submitted_at" class="form-control"
            value="{{ old('submitted_at', (isset($doc) && $doc->submitted_at) ? $doc->submitted_at->format('Y-m-d\\TH:i') : now()->format('Y-m-d\\TH:i')) }}"
