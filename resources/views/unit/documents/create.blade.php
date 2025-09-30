@@ -46,23 +46,7 @@
 </form>
 
 <script>
-  (function () {
-    var sharedLinkInput = document.querySelector('input[name="file_url"]');
-    if (sharedLinkInput) {
-      var sharedGroup = sharedLinkInput.closest('.form-group');
-      if (sharedGroup && sharedGroup.parentNode) {
-        sharedGroup.parentNode.removeChild(sharedGroup);
-      }
-
-      var stampSelect = document.querySelector('select[name="needs_stamp"]');
-      if (stampSelect) {
-        var stampGroup = stampSelect.closest('.form-group');
-        if (stampGroup && !stampGroup.classList.contains('ml-auto')) {
-          stampGroup.classList.add('ml-auto');
-        }
-      }
-    }
-
+  document.addEventListener('DOMContentLoaded', function () {
     var uploadBox = document.getElementById('box_upload');
     var linkBox = document.getElementById('box_link');
     var linkWarning = document.getElementById('link_warning');
@@ -85,6 +69,6 @@
     if (uploadRadio) uploadRadio.addEventListener('change', toggleSource);
     if (linkRadio) linkRadio.addEventListener('change', toggleSource);
     toggleSource();
-  })();
+  });
 </script>
 @endsection
