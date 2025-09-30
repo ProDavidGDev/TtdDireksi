@@ -18,6 +18,7 @@ class DocumentUpdateRequest extends FormRequest
             'needs_stamp'  => $this->boolean('needs_stamp'),
             'file_url'     => trim((string) $this->file_url) ?: null,
             'needed_at'    => $this->filled('needed_at') ? $this->needed_at : null,
+            'doc_category' => $this->doc_category ? strtoupper($this->doc_category) : null,
         ]);
     }
 
@@ -31,9 +32,11 @@ class DocumentUpdateRequest extends FormRequest
             'submitted_at'   => 'nullable|date',
             'sk_protap_date' => 'nullable|date',
             'needed_at'      => 'nullable|date',
+            'needed_at'      => 'required|date',
 
             // dropdown INTERNAL / EKSTERNAL
             'doc_type'       => 'required|in:INTERNAL,EKSTERNAL',
+            'doc_category'   => 'required|in:SPO,MEMO',
 
             'doc_pages'      => 'required|integer|min:1|max:500',
             'purpose'        => 'required|string|max:150',
@@ -51,6 +54,7 @@ class DocumentUpdateRequest extends FormRequest
     {
         return [
             'doc_type.in'      => 'Jenis dokumen harus INTERNAL atau EKSTERNAL.',
+            'doc_category.in'  => 'Kategori dokumen harus SPO atau MEMO.',
             'file_upload.mimes' => 'File harus PDF, DOC, DOCX, JPG, JPEG, atau PNG.',
         ];
     }
