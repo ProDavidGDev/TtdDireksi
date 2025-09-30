@@ -25,6 +25,11 @@ class Document extends Model
 
     /* ====== Hanya field yang diisi Unit saat submit (aman) ====== */
     protected $fillable = [
+        'employee_nik', 'employee_name', 'unit_name',
+        'submitted_at', 'sk_protap_date', 'needed_at',
+        'doc_type', 'doc_category', 'doc_pages', 'purpose', 'purpose_detail',
+        'file_url', 'file_path',
+        'created_by', 'submitted_by', 'resubmitted_at',
     'employee_nik','employee_name','unit_name',
     'submitted_at','sk_protap_date','needed_at',
     'doc_type','doc_pages','purpose','purpose_detail',
@@ -73,12 +78,12 @@ class Document extends Model
         'submitted_at'          => 'datetime',
         'sk_protap_date'        => 'date',
         'needed_at'             => 'date',
+        'is_cito'               => 'boolean',
         'fwd_to_secretary_at'   => 'datetime',
         'fwd_to_director_at'    => 'datetime',
         'approved_at'           => 'datetime',
         'released_at'           => 'datetime',
         'delivered_at'          => 'datetime',
-        'needs_stamp'           => 'boolean',
         'is_stamped'            => 'boolean',
         'qr_required'           => 'boolean',
         'resubmitted_at'        => 'datetime',
@@ -204,6 +209,70 @@ public function isFinal(): bool
         return 'Belum Diteruskan';
     }
 
+    /* ==================== Otomasi Alur Dokumen ==================== */
+
+    protected static function booted(): void
+    {
+        static::saving(function (Document $document) {
+            $document->syncWorkflowFlags();
+        });
+    }
+
+    public function syncWorkflowFlags(): void
+    {
+        $this->needs_stamp = self::needsStampFor($this->doc_category);
+        $this->is_cito     = self::isCitoRequired($this->needed_at);
+
+        [$qrRequired, $ttdMethod] = self::determineSignatureHandling($this->doc_type, (int) $this->doc_pages);
+        $this->qr_required = $qrRequired;
+        $this->ttd_method  = $ttdMethod;
+
+        if (!$this->qr_required) {
+            $this->qr_token = null;
+            $this->qr_url   = null;
+        }
+    }
+
+    public static function needsStampFor(?string $category): bool
+    {
+        return strtoupper((string) $category) === 'SPO';
+    }
+
+    public static function isCitoRequired($neededAt): bool
+    {
+        if (!$neededAt) {
+            return false;
+        }
+
+        $date = $neededAt instanceof Carbon ? $neededAt : Carbon::parse($neededAt);
+        return now(config('app.timezone'))->diffInDays($date, false) < 2;
+    }
+
+    /**
+     * Tentukan apakah dokumen memakai QR code atau tanda tangan digital langsung.
+     *
+     * @return array{0:bool,1:?string}
+     */
+    public static function determineSignatureHandling(?string $docType, int $pages): array
+    {
+        $normalizedType = strtoupper((string) $docType ?: 'INTERNAL');
+        $pages = max($pages, 0);
+
+        if ($pages > 20) {
+            if ($normalizedType === 'INTERNAL') {
+                return [true, 'INTERNAL'];
+            }
+
+            return [false, 'EKSTERNAL'];
+        }
+
+        // <= 20 lembar: tanda tangan digital langsung
+        return [false, $normalizedType === 'EKSTERNAL' ? 'EKSTERNAL' : 'INTERNAL'];
+    }
+
+    public function requiresQr(): bool
+    {
+        return (bool) $this->qr_required;
     /** Tentukan apakah dokumen harus ditandai sebagai CITO. */
     public static function shouldMarkAsCito($neededAt): bool
     {

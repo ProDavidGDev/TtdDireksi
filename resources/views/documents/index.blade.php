@@ -32,6 +32,7 @@
           <td>{{ $d->employee_name }}</td>
           <td>{{ $d->unit_name }}</td>
           <td>{{ $d->doc_type }}</td>
+          <td>{{ $d->doc_category ?? '-' }}</td>
           <td>{{ $d->doc_category }}</td>
           <td>{{ $d->needed_at ? $d->needed_at->format('Y-m-d') : '-' }}</td>
           <td>

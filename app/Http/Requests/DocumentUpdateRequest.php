@@ -24,10 +24,20 @@ class DocumentUpdateRequest extends FormRequest
 
     public function rules(): array
     {
+        $role = optional($this->user())->role;
+
+        $identityRule = in_array($role, ['head_legal', 'secretary', 'admin'], true)
+            ? 'required|digits_between:4,32'
+            : 'nullable|digits_between:4,32';
+
+        $nameRule = in_array($role, ['head_legal', 'secretary', 'admin'], true)
+            ? 'required|string|max:150'
+            : 'nullable|string|max:150';
+
         return [
-            'employee_nik'   => 'required|digits_between:4,32',
-            'employee_name'  => 'required|string|max:150',
-            'unit_name'      => 'required|string|max:150',
+            'employee_nik'   => $identityRule,
+            'employee_name'  => $nameRule,
+            'unit_name'      => $nameRule,
 
             'sk_protap_date' => 'nullable|date',
             'needed_at'      => 'nullable|date',
@@ -40,8 +50,6 @@ class DocumentUpdateRequest extends FormRequest
             'doc_pages'      => 'required|integer|min:1|max:500',
             'purpose'        => 'required|string|max:150',
             'purpose_detail' => 'nullable|string|max:1000',
-
-            'needs_stamp'    => 'required|boolean',
 
             // saat UPDATE tidak diwajibkan pilih salah satu; kalau ada, divalidasi
             'file_url'       => 'nullable|url',

@@ -16,7 +16,6 @@ class DocumentStoreRequest extends FormRequest
     {
         $this->merge([
             'employee_nik' => $this->employee_nik ? preg_replace('/\D+/', '', $this->employee_nik) : null,
-            'needs_stamp'  => $this->boolean('needs_stamp'),
             'file_url'     => trim((string) $this->file_url) ?: null,
             'needed_at'    => $this->filled('needed_at') ? $this->needed_at : null,
             'doc_category' => $this->doc_category ? strtoupper($this->doc_category) : null,
@@ -26,9 +25,9 @@ class DocumentStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'employee_nik'    => 'required|digits_between:4,32',
-            'employee_name'   => 'required|string|max:150',
-            'unit_name'       => 'required|string|max:150',
+            'employee_nik'    => 'nullable|digits_between:4,32',
+            'employee_name'   => 'nullable|string|max:150',
+            'unit_name'       => 'nullable|string|max:150',
 
             'sk_protap_date'  => 'nullable|date',
             'needed_at'       => 'nullable|date',
@@ -41,8 +40,6 @@ class DocumentStoreRequest extends FormRequest
             'doc_pages'       => 'required|integer|min:1|max:500',
             'purpose'         => 'required|string|max:150',
             'purpose_detail'  => 'nullable|string|max:1000',
-
-            'needs_stamp'     => 'required|boolean',
 
             // Wajib pilih salah satu: upload ATAU link
             'file_upload'     => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:10240|required_without:file_url',
