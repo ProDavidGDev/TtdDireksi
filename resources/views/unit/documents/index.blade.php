@@ -29,6 +29,7 @@
         <th>Nama</th>
         <th>Unit</th>
         <th>Jenis</th>
+        <th>Kategori</th>
         <th>Status</th>
         <th>Aksi</th>
       </tr>
@@ -38,10 +39,11 @@
         <tr>
           <td>{{ $d->id }}</td>
           <td>{{ $d->submitted_at }}</td>
-          <td>{{ $d->employee_nik }}</td>
-          <td>{{ $d->employee_name }}</td>
-          <td>{{ $d->unit_name }}</td>
+          <td>{{ $d->employee_nik ?: '-' }}</td>
+          <td>{{ $d->employee_name ?: '-' }}</td>
+          <td>{{ $d->unit_name ?: '-' }}</td>
           <td>{{ $d->doc_type }}</td>
+          <td>{{ $d->doc_category ?? '-' }}</td>
           <td><span class="badge {{ $d->status_badge_class }}">{{ $d->status }}</span></td>
           <td>
             {{-- Detail hanya jika boleh (policy viewDetail) --}}

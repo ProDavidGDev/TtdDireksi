@@ -14,6 +14,7 @@
         <th>Nama</th>
         <th>Unit</th>
         <th>Jenis</th>
+        <th>Kategori</th>
         <th>Lembar</th>
         <th>Status</th>
         <th>Status Sekretaris</th>
@@ -29,6 +30,7 @@
           <td>{{ $d->employee_name }}</td>
           <td>{{ $d->unit_name }}</td>
           <td>{{ $d->doc_type }}</td>
+          <td>{{ $d->doc_category ?? '-' }}</td>
           <td>{{ $d->doc_pages }}</td>
           <td><span class="badge {{ $d->status_badge_class }}">{{ $d->status }}</span></td>
           <td>
