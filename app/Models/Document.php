@@ -25,6 +25,12 @@ class Document extends Model
 
     /* ====== Hanya field yang diisi Unit saat submit (aman) ====== */
     protected $fillable = [
+    'employee_nik','employee_name','unit_name',
+    'submitted_at','sk_protap_date','needed_at',
+    'doc_type','doc_pages','purpose','purpose_detail',
+    'needs_stamp','file_url','file_path',
+    'created_by','submitted_by', 'resubmitted_at', 'qr_required',      // <- penting
+];
         'employee_nik','employee_name','unit_name',
         'submitted_at','sk_protap_date','needed_at',
         'doc_type','doc_category','doc_pages','purpose','purpose_detail',
@@ -66,6 +72,7 @@ class Document extends Model
     protected $casts = [
         'submitted_at'          => 'datetime',
         'sk_protap_date'        => 'date',
+        'needed_at'             => 'date',
         'fwd_to_secretary_at'   => 'datetime',
         'fwd_to_director_at'    => 'datetime',
         'approved_at'           => 'datetime',

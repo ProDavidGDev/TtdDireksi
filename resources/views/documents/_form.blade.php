@@ -1,4 +1,5 @@
 @php($doc = $document ?? null)
+@php($showFileUrl = $showFileUrl ?? true)
 
 <div class="form-row">
   <div class="form-group col-md-4">
@@ -19,6 +20,28 @@
 </div>
 
 <div class="form-row">
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="submitted_at">Waktu Pengajuan</label>
+    <input type="datetime-local" id="submitted_at" name="submitted_at" class="form-control"
+           value="{{ old('submitted_at', (isset($doc) && $doc->submitted_at) ? $doc->submitted_at->format('Y-m-d\\TH:i') : now()->format('Y-m-d\\TH:i')) }}"
+           required>
+  </div>
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="sk_protap_date">Tanggal SK/Protap</label>
+    <input type="date" id="sk_protap_date" name="sk_protap_date" class="form-control"
+           value="{{ old('sk_protap_date', (isset($doc) && $doc->sk_protap_date) ? $doc->sk_protap_date->format('Y-m-d') : '') }}">
+  </div>
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="needed_at" class="mb-1">
+      Tanggal Dokumen
+      <span class="d-block small text-muted font-weight-normal">Dibutuhkan / Digunakan</span>
+    </label>
+    <input type="date" id="needed_at" name="needed_at" class="form-control"
+           value="{{ old('needed_at', (isset($doc) && $doc->needed_at) ? $doc->needed_at->format('Y-m-d') : '') }}">
+  </div>
+  <div class="form-group col-md-6 col-lg-3">
+    <label for="doc_pages">Jumlah Lembar</label>
+    <input type="number" min="1" id="doc_pages" name="doc_pages" class="form-control"
   <div class="form-group col-md-3">
     <label>Waktu Pengajuan</label>
     <input type="datetime-local" name="submitted_at" class="form-control"
@@ -86,6 +109,16 @@
 </div>
 
 <div class="form-row">
+  @if($showFileUrl)
+    <div class="form-group col-md-9">
+      <label>Link File (Google Drive)</label>
+      <input type="url" name="file_url" class="form-control"
+             value="{{ old('file_url', $doc->file_url ?? '') }}">
+      <small class="form-text text-warning">Pastikan tautan dapat diunduh tanpa meminta akses.</small>
+    </div>
+  @endif
+  @php($stampCol = $showFileUrl ? 'form-group col-md-3' : 'form-group col-md-4 ml-auto')
+  <div class="{{ $stampCol }}">
   <div class="form-group col-md-9">
     <label>Link File (Google Drive)</label>
     <input type="url" name="file_url" class="form-control"
